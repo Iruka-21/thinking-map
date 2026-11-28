@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mermaid Studio Pro Lite - 初心者にもやさしい進化版</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #10b981;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #ec4899);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-title { font-weight: 700; font-size: 15.5px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input[type="text"] {
+      font-family: inherit;
+      font-size: 12.5px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      transition: all 0.15s ease;
+    }
+
+    button, select { cursor: pointer; }
+    button:hover:not(:disabled), select:hover { background: var(--soft); border-color: #94a3b8; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+    button.soft { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; font-weight: 600; }
+    button.soft:hover:not(:disabled) { background: #dbeafe; }
+    button.danger { color: var(--danger); border-color: #fecaca; }
+    button.danger:hover:not(:disabled) { background: var(--danger-soft); }
+
+    .seg {
+      display: inline-flex;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* Main Layout */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Left Pane */
+    .left-card {
+      flex: 1.18;
+      min-width: 0;
+      position: relative;
+    }
+
+    .context-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 48px;
+      z-index: 15;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bar-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .color-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 3px 6px;
+      border-radius: 8px;
+    }
+
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      padding: 0;
+      cursor: pointer;
+    }
+    .color-dot.active {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .emoji-bar {
+      display: inline-flex;
+      gap: 2px;
+    }
+    .emoji-btn {
+      padding: 3px 6px;
+      font-size: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+    .emoji-btn:hover { background: var(--soft); border-color: var(--border); }
+
+    /* Visual Drag Canvas */
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: #fbfdff;
+      background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
+      user-select: none;
+    }
+
+    .canvas-stage {
+      position: absolute;
+      inset: 0;
+      transform-origin: 0 0;
+    }
+
+    .group-box {
+      position: absolute;
+      border: 2px dashed #94a3b8;
+      background: rgba(241, 245, 249, 0.55);
+      border-radius: 14px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .group-box-label {
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      pointer-events: auto;
+      cursor: grab;
+    }
+    .group-box-label:active { cursor: grabbing; }
+
+    svg.edges-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6000px;
+      height: 6000px;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 4;
+    }
+
+    .edge-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18px;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .edge-line {
+      fill: none;
+      stroke: #64748b;
+      stroke-width: 2.2px;
+      pointer-events: none;
+    }
+
+    .edge-group:hover .edge-line,
+    .edge-group.selected .edge-line {
+      stroke: var(--primary);
+      stroke-width: 3px;
+    }
+
+    .edge-label-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      z-index: 5;
+    }
+    .edge-label-pill.empty {
+      opacity: 0;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #93c5fd;
+    }
+    .edge-label-pill.empty:hover,
+    .edge-label-pill.selected { opacity: 1; }
+    .edge-label-pill.selected { border-color: var(--primary); color: var(--primary); }
+
+    .node {
+      position: absolute;
+      min-width: 124px;
+      min-height: 46px;
+      max-width: 260px;
+      cursor: grab;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .node:active { cursor: grabbing; }
+
+    .node-svg-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.07));
+    }
+
+    .node-shape-path {
+      stroke-width: 2px;
+      transition: stroke 0.12s, fill 0.12s;
+    }
+
+    .node.selected .node-shape-path {
+      stroke: var(--primary) !important;
+      stroke-width: 3px;
+    }
+
+    .node.connect-target .node-shape-path {
+      stroke: var(--accent) !important;
+      stroke-width: 3px;
+      fill: #ecfdf5 !important;
+    }
+
+    .node-content {
+      position: relative;
+      z-index: 2;
+      padding: 11px 18px;
+      text-align: center;
+      font-size: 13.5px;
+      line-height: 1.4;
+      font-weight: 600;
+      word-break: break-word;
+      white-space: pre-wrap;
+      pointer-events: none;
+    }
+
+    .node.shape-diamond .node-content { padding: 20px 30px; }
+    .node.shape-circle .node-content { padding: 18px 22px; }
+    .node.shape-cylinder .node-content { padding: 16px 18px 11px; }
+
+    .node-editor {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      min-width: 110px;
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      resize: none;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .node-port-out {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.22);
+      cursor: crosshair;
+      opacity: 0;
+      transition: opacity 0.15s, transform 0.15s;
+      z-index: 8;
+    }
+    .node:hover .node-port-out,
+    .node.selected .node-port-out { opacity: 1; }
+    .node-port-out:hover { transform: translateX(-50%) scale(1.25); }
+
+    .node-quick-add {
+      position: absolute;
+      bottom: -33px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 1px solid #93c5fd;
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      z-index: 8;
+    }
+    .node:hover .node-quick-add,
+    .node.selected .node-quick-add { opacity: 1; }
+    .node-quick-add:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      gap: 2px;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      z-index: 10;
+    }
+    .zoom-controls button { border: none; padding: 4px 8px; font-size: 12px; background: transparent; }
+
+    /* Free Code Mode View (Left Pane replacement when editing Sequence/Gantt/Pie/etc.) */
+    .freecode-left {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      background: #fff;
+      overflow: hidden;
+    }
+    .freecode-left.show { display: flex; }
+    .freecode-snippets {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .freecode-canvas {
+      flex: 1;
+      overflow: auto;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .freecode-canvas.dark-bg { background: #1e293b; }
+    .freecode-canvas svg { max-width: 100%; height: auto; }
+
+    /* Right Column */
+    .right-col {
+      width: 500px;
+      min-width: 340px;
+      max-width: 52vw;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .text-card { flex: 1.1; min-height: 200px; }
+    .preview-card { flex: 1; min-height: 185px; }
+    .preview-card.collapsed { flex: 0 0 auto; min-height: 0; }
+    .preview-card.collapsed .preview-body { display: none; }
+
+    .tabs-bar {
+      display: flex;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px 0;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--border);
+      margin-bottom: -1px;
+      padding-bottom: 7px;
+    }
+
+    .card-subbar {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .subbar-desc { font-size: 11.5px; color: var(--muted); }
+
+    .code-area {
+      flex: 1;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    textarea.output-text {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: "MS Gothic", "Osaka-Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #0f172a;
+      background: var(--soft);
+      outline: none;
+      white-space: pre;
+      overflow: auto;
+    }
+    textarea.output-text:focus { border-color: var(--primary); background: #fff; }
+
+    .preview-header {
+      padding: 8px 12px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preview-title { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+    .preview-body {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      background: #fff;
+    }
+    .preview-body.dark-bg { background: #1e293b; }
+    .preview-body svg { max-width: 100%; height: auto; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 580px;
+      width: 100%;
+      padding: 20px 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+    }
+    .modal-card h3 { margin: 0 0 10px; font-size: 17px; }
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .workspace { flex-direction: column; }
+      .right-col { width: 100%; max-width: none; height: 48vh; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">M</div>
+    <div>
+      <div class="brand-title">Mermaid Studio Pro Lite</div>
+      <div class="brand-sub">初心者にもやさしい進化版 × カーソル編集＆多機能文字出力</div>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <div class="seg" title="編集モードを切替">
+      <button id="modeVisualBtn" class="active">🎨 かんたん図編集</button>
+      <button id="modeCodeBtn">💻 全Mermaid対応</button>
+    </div>
+
+    <button id="undoBtn" title="元に戻す (Ctrl+Z)" disabled>↶ 戻す</button>
+    <button id="redoBtn" title="やり直す (Ctrl+Y)" disabled>↷ やり直す</button>
+
+    <select id="presetSelect" title="テンプレートから始める">
+      <option value="">📋 テンプレートを選ぶ...</option>
+      <optgroup label="かんたん図編集（ドラッグ対応）">
+        <option value="flowchart">条件分岐フロー (縦 TD)</option>
+        <option value="mindmap">企画マインドマップ</option>
+        <option value="grouped">グループ枠つきシステム構成</option>
+        <option value="blank">空から新しくつくる</option>
+      </optgroup>
+      <optgroup label="その他のMermaid図（全Mermaid対応）">
+        <option value="sequence">シーケンス図（やりとり）</option>
+        <option value="gantt">ガントチャート（予定表）</option>
+        <option value="state">状態遷移図（ステータス）</option>
+        <option value="pie">円グラフ（割合）</option>
+        <option value="er">ER図（データベース設計）</option>
+      </optgroup>
+    </select>
+
+    <div class="seg" id="dirSeg" title="図の向き">
+      <button id="dirTdBtn" class="active">縦 TD</button>
+      <button id="dirLrBtn">横 LR</button>
+    </div>
+
+    <button id="saveJsonBtn" title="作業データをJSON保存">保存</button>
+    <button id="loadJsonBtn" title="JSONファイルを読込">読込</button>
+    <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+    <button id="helpBtn">? 使い方</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- Left Pane -->
+  <section class="card left-card">
+    <div class="context-bar" id="contextBar"></div>
+
+    <!-- Visual Mode Canvas -->
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="canvas-stage" id="canvasStage">
+        <div id="groupsLayer"></div>
+        <svg class="edges-layer">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 10 1 L 0 5 L 10 9 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-selected" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+            <marker id="arrow-start-selected" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 10 1 L 0 5 L 10 9 z" fill="#2563eb" />
+            </marker>
+          </defs>
+          <g id="edgesGroup"></g>
+          <path id="tempEdge" d="" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5,5" style="display:none;" marker-end="url(#arrow-selected)" />
+        </svg>
+        <div id="nodesLayer"></div>
+        <div id="edgeLabelsLayer"></div>
+      </div>
+
+      <div class="canvas-hint">
+        ドラッグ：移動して文字へ反映 ／ グループ名ドラッグ：まとめて移動 ／ ダブルクリック：文字編集 ／ 青丸ドラッグ：接続
+      </div>
+
+      <div class="zoom-controls">
+        <button id="zoomOutBtn">－</button>
+        <button id="zoomResetBtn">100%</button>
+        <button id="zoomInBtn">＋</button>
+        <button id="zoomFitBtn" title="全体が画面に収まるように調整">全体</button>
+      </div>
+    </div>
+
+    <!-- Free Code Mode Left View -->
+    <div class="freecode-left" id="freecodeLeft">
+      <div class="freecode-snippets" id="snippetBar"></div>
+      <div class="freecode-canvas" id="freecodeCanvas"></div>
+    </div>
+  </section>
+
+  <!-- Right Column -->
+  <aside class="right-col">
+    <div class="card text-card">
+      <div class="tabs-bar" id="tabsBar">
+        <button class="tab-btn active" data-tab="mermaid">Mermaid記法</button>
+        <button class="tab-btn" data-tab="aa">テキスト図 (AA)</button>
+        <button class="tab-btn" data-tab="tree">ツリー文字</button>
+        <button class="tab-btn" data-tab="markdown">箇条書き(MD)</button>
+        <button class="tab-btn" data-tab="prose">手順文章</button>
+      </div>
+
+      <div class="card-subbar">
+        <span class="subbar-desc" id="outputDesc">編集や移動がリアルタイムで文字になります</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button id="applyMermaidBtn" class="soft" style="padding:4px 9px; font-size:12px;">◀ 図に反映</button>
+          <button id="copyMdBlockBtn" style="padding:4px 9px; font-size:12px;" title="```mermaid ... ``` で囲んでコピー">MD枠コピー</button>
+          <button id="copyBtn" class="primary" style="padding:4px 10px; font-size:12px;">コピー</button>
+        </div>
+      </div>
+
+      <div class="code-area">
+        <textarea id="outputText" class="output-text" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <div class="card preview-card" id="previewCard">
+      <div class="preview-header">
+        <span class="preview-title"><span class="live-dot"></span> Mermaid.js 仕上がりプレビュー</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <select id="themeSelect" style="padding:3px 7px; font-size:11.5px;">
+            <option value="default">テーマ: 標準</option>
+            <option value="neutral">テーマ: シンプル</option>
+            <option value="forest">テーマ: グリーン</option>
+            <option value="dark">テーマ: ダーク</option>
+          </select>
+          <button id="downloadPngBtn" style="padding:3px 8px; font-size:11.5px;">PNG保存</button>
+          <button id="downloadSvgBtn" style="padding:3px 8px; font-size:11.5px;">SVG保存</button>
+          <button id="togglePreviewBtn" style="padding:3px 8px; font-size:11.5px;">隠す</button>
+        </div>
+      </div>
+      <div class="preview-body" id="mermaidPreview"></div>
+    </div>
+  </aside>
+</div>
+
+<datalist id="groupSuggestions"></datalist>
+
+<!-- Help Modal -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal-card">
+    <h3>できること・かんたん使い方ガイド</h3>
+    <ol class="guide-list">
+      <li><b>🎨 かんたん図編集：</b>「＋ 箱を追加」や「＋ つぎを追加」で図を組み立てます。箱をクリックすると上のバーで<b>文字・形・色（6色）・グループ枠・絵文字</b>を迷わず変えられます。</li>
+      <li><b>🖱️ カーソル移動 → 文字に反映：</b>箱を動かすと「Mermaid記法」の分岐順や「テキスト図 (AA)」の箱位置が即座に変わります。<b>グループ名のタグ</b>をつかむと中の箱をまとめて動かせます。</li>
+      <li><b>📝 5種類の文字出力：</b>Mermaid記法／テキスト図(AA)／ツリー文字／Markdown箇条書き／<b>手順文章（日本語の仕様書風）</b>を切り替えられます。</li>
+      <li><b>💻 全Mermaid対応モード：</b>シーケンス図・ガントチャート・状態遷移図・円グラフ・ER図もテンプレートとワンクリック行追加ボタンで作成できます。</li>
+      <li><b>💾 保存・共有：</b>PNG画像・SVG画像でのダウンロード、JSONでの作業保存/読込、<code>```mermaid</code> 枠つきコピーに対応しています。</li>
+    </ol>
+    <div style="margin-top:16px; text-align:right;">
+      <button id="closeHelpBtn" class="primary">はじめる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'mermaid_studio_pro_lite_v1';
+  const MAX_HISTORY = 35;
+
+  const COLORS = {
+    default: { name: '標準', fill: '#ffffff', stroke: '#475569', text: '#1e293b' },
+    blue:    { name: '青',   fill: '#dbeafe', stroke: '#2563eb', text: '#1e3a8a' },
+    green:   { name: '緑',   fill: '#dcfce7', stroke: '#16a34a', text: '#14532d' },
+    amber:   { name: '黄',   fill: '#fef3c7', stroke: '#d97706', text: '#78350f' },
+    red:     { name: '赤',   fill: '#fee2e2', stroke: '#dc2626', text: '#7f1d1d' },
+    purple:  { name: '紫',   fill: '#f3e8ff', stroke: '#9333ea', text: '#581c87' }
+  };
+
+  let state = {
+    mode: 'visual', // 'visual' | 'code'
+    direction: 'TD',
+    theme: 'default',
+    nodes: [],
+    edges: [],
+    rawCode: '',
+    nextId: 1
+  };
+
+  let history = [];
+  let redoStack = [];
+  let activeTab = 'mermaid'; // mermaid | aa | tree | markdown | prose
+  let selectedNodeId = null;
+  let selectedEdgeId = null;
+  let editingNodeId = null;
+
+  let pan = { x: 30, y: 26 };
+  let zoom = 1;
+  let draggingNode = null;
+  let draggingGroup = null;
+  let panning = null;
+  let connecting = null;
+  let nodeSizes = new Map();
+
+  let mermaidSeq = 0;
+  let mermaidTimer = null;
+
+  // DOM
+  const modeVisualBtn = document.getElementById('modeVisualBtn');
+  const modeCodeBtn = document.getElementById('modeCodeBtn');
+  const contextBar = document.getElementById('contextBar');
+  const canvasWrap = document.getElementById('canvasWrap');
+  const canvasStage = document.getElementById('canvasStage');
+  const groupsLayer = document.getElementById('groupsLayer');
+  const nodesLayer = document.getElementById('nodesLayer');
+  const edgesGroup = document.getElementById('edgesGroup');
+  const edgeLabelsLayer = document.getElementById('edgeLabelsLayer');
+  const tempEdge = document.getElementById('tempEdge');
+  const freecodeLeft = document.getElementById('freecodeLeft');
+  const snippetBar = document.getElementById('snippetBar');
+  const freecodeCanvas = document.getElementById('freecodeCanvas');
+  const tabsBar = document.getElementById('tabsBar');
+  const outputText = document.getElementById('outputText');
+  const outputDesc = document.getElementById('outputDesc');
+  const applyMermaidBtn = document.getElementById('applyMermaidBtn');
+  const copyMdBlockBtn = document.getElementById('copyMdBlockBtn');
+  const previewCard = document.getElementById('previewCard');
+  const mermaidPreview = document.getElementById('mermaidPreview');
+  const togglePreviewBtn = document.getElementById('togglePreviewBtn');
+  const themeSelect = document.getElementById('themeSelect');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const dirSeg = document.getElementById('dirSeg');
+  const dirTdBtn = document.getElementById('dirTdBtn');
+  const dirLrBtn = document.getElementById('dirLrBtn');
+  const groupSuggestions = document.getElementById('groupSuggestions');
+  const helpModal = document.getElementById('helpModal');
+  const toastEl = document.getElementById('toast');
+
+  // ===== Presets =====
+  const VISUAL_PRESETS = {
+    flowchart: () => ({
+      mode: 'visual',
+      direction: 'TD',
+      theme: state.theme || 'default',
+      nodes: [
+        { id: 'n1', x: 225, y: 24,  text: '🚀 開始', shape: 'round', color: 'blue', group: '' },
+        { id: 'n2', x: 195, y: 125, text: '❓ ログイン済み？', shape: 'diamond', color: 'amber', group: '' },
+        { id: 'n3', x: 55,  y: 255, text: '✅ マイページ表示', shape: 'rect', color: 'green', group: '' },
+        { id: 'n4', x: 345, y: 255, text: '👤 ログイン画面へ', shape: 'rect', color: 'red', group: '' },
+        { id: 'n5', x: 220, y: 380, text: '完了', shape: 'stadium', color: 'default', group: '' }
+      ],
+      edges: [
+        { id: 'e1', from: 'n1', to: 'n2', label: '', style: 'solid' },
+        { id: 'e2', from: 'n2', to: 'n3', label: 'はい', style: 'solid' },
+        { id: 'e3', from: 'n2', to: 'n4', label: 'いいえ', style: 'solid' },
+        { id: 'e4', from: 'n3', to: 'n5', label: '', style: 'solid' },
+        { id: 'e5', from: 'n4', to: 'n5', label: '認証OK', style: 'dotted' }
+      ],
+      rawCode: '',
+      nextId: 10
+    }),
+    mindmap: () => ({
+      mode: 'visual',
+      direction: 'TD',
+      theme: state.theme || 'default',
+      nodes: [
+        { id: 'n1', x: 225, y: 24,  text: '💡 新企画アイデア', shape: 'circle', color: 'purple', group: '' },
+        { id: 'n2', x: 45,  y: 165, text: '👤 ターゲット', shape: 'round', color: 'blue', group: '' },
+        { id: 'n3', x: 230, y: 165, text: '⚙️ コア機能', shape: 'round', color: 'green', group: '' },
+        { id: 'n4', x: 415, y: 165, text: '💰 収益モデル', shape: 'round', color: 'amber', group: '' },
+        { id: 'n5', x: 20,  y: 280, text: '個人開発者', shape: 'rect', color: 'default', group: '' },
+        { id: 'n6', x: 140, y: 280, text: '企画・PM', shape: 'rect', color: 'default', group: '' },
+        { id: 'n7', x: 225, y: 280, text: '図の編集＆文字出力', shape: 'rect', color: 'default', group: '' },
+        { id: 'n8', x: 410, y: 280, text: '無料＋Proプラン', shape: 'rect', color: 'default', group: '' }
+      ],
+      edges: [
+        { id: 'e1', from: 'n1', to: 'n2', label: '', style: 'solid' },
+        { id: 'e2', from: 'n1', to: 'n3', label: '', style: 'solid' },
+        { id: 'e3', from: 'n1', to: 'n4', label: '', style: 'solid' },
+        { id: 'e4', from: 'n2', to: 'n5', label: '', style: 'solid' },
+        { id: 'e5', from: 'n2', to: 'n6', label: '', style: 'solid' },
+        { id: 'e6', from: 'n3', to: 'n7', label: '', style: 'solid' },
+        { id: 'e7', from: 'n4', to: 'n8', label: '', style: 'solid' }
+      ],
+      rawCode: '',
+      nextId: 15
+    }),
+    grouped: () => ({
+      mode: 'visual',
+      direction: 'LR',
+      theme: state.theme || 'default',
+      nodes: [
+        { id: 'n1', x: 35,  y: 135, text: '👤 ユーザー', shape: 'round', color: 'blue', group: '' },
+        { id: 'n2', x: 235, y: 75,  text: '画面アプリ', shape: 'rect', color: 'green', group: 'フロント側' },
+        { id: 'n3', x: 235, y: 195, text: '認証チェック', shape: 'diamond', color: 'amber', group: 'フロント側' },
+        { id: 'n4', x: 455, y: 135, text: '⚙️ APIサーバー', shape: 'subroutine', color: 'purple', group: 'バックエンド' },
+        { id: 'n5', x: 645, y: 135, text: '💾 データベース', shape: 'cylinder', color: 'default', group: 'バックエンド' }
+      ],
+      edges: [
+        { id: 'e1', from: 'n1', to: 'n2', label: '操作', style: 'solid' },
+        { id: 'e2', from: 'n2', to: 'n3', label: '', style: 'solid' },
+        { id: 'e3', from: 'n3', to: 'n4', label: '通信', style: 'thick' },
+        { id: 'e4', from: 'n4', to: 'n5', label: '保存/取得', style: 'both' }
+      ],
+      rawCode: '',
+      nextId: 12
+    }),
+    blank: () => ({
+      mode: 'visual',
+      direction: 'TD',
+      theme: state.theme || 'default',
+      nodes: [{ id: 'n1', x: 215, y: 55, text: 'スタート', shape: 'round', color: 'blue', group: '' }],
+      edges: [],
+      rawCode: '',
+      nextId: 3
+    })
+  };
+
+  const CODE_PRESETS = {
+    sequence: `sequenceDiagram
+    actor U as ユーザー
+    participant A as アプリ画面
+    participant S as サーバー
+    U->>A: ログインボタンを押す
+    A->>S: ID・パスワードを送信
+    alt 認証成功
+        S-->>A: OK（トークン返却）
+        A-->>U: マイページを表示
+    else 認証失敗
+        S-->>A: エラー
+        A-->>U: 「入力を確認してください」
+    end`,
+    gantt: `gantt
+    title プロジェクト進行スケジュール
+    dateFormat  YYYY-MM-DD
+    section 企画・設計
+    要件まとめ       :a1, 2026-12-01, 4d
+    画面デザイン     :after a1, 5d
+    section 開発・公開
+    機能実装         :2026-12-08, 7d
+    テスト・公開     :5d`,
+    state: `stateDiagram-v2
+    [*] --> 下書き
+    下書き --> 確認待ち: 提出する
+    確認待ち --> 公開中: 承認
+    確認待ち --> 下書き: 差し戻し
+    公開中 --> [*]`,
+    pie: `pie title アンケート結果（回答数）
+    "とても満足" : 45
+    "満足" : 30
+    "ふつう" : 15
+    "改善希望" : 10`,
+    er: `erDiagram
+    CUSTOMER ||--o{ ORDER : "注文する"
+    ORDER ||--|{ ORDER_ITEM : "含む"
+    PRODUCT ||--o{ ORDER_ITEM : "明細になる"
+    CUSTOMER {
+        string name "名前"
+        string email "メール"
+    }`
+  };
+
+  // ===== History & Persistence =====
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function pushHistory() {
+    history.push(clone(state));
+    if (history.length > MAX_HISTORY) history.shift();
+    redoStack = [];
+    updateHistoryButtons();
+  }
+
+  function updateHistoryButtons() {
+    undoBtn.disabled = history.length === 0;
+    redoBtn.disabled = redoStack.length === 0;
+  }
+
+  function undo() {
+    if (!history.length) return;
+    redoStack.push(clone(state));
+    state = history.pop();
+    selectedNodeId = null;
+    selectedEdgeId = null;
+    editingNodeId = null;
+    render();
+    showToast('元に戻しました');
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    history.push(clone(state));
+    state = redoStack.pop();
+    selectedNodeId = null;
+    selectedEdgeId = null;
+    editingNodeId = null;
+    render();
+    showToast('やり直しました');
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.nodes)) {
+          state = parsed;
+          return;
+        }
+      }
+    } catch {}
+    state = VISUAL_PRESETS.flowchart();
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function genId(prefix) { return `${prefix}${state.nextId++}`; }
+
+  function clientToStage(cx, cy) {
+    const rect = canvasWrap.getBoundingClientRect();
+    return { x: (cx - rect.left - pan.x) / zoom, y: (cy - rect.top - pan.y) / zoom };
+  }
+
+  function applyTransform() {
+    canvasStage.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`;
+    document.getElementById('zoomResetBtn').textContent = `${Math.round(zoom * 100)}%`;
+  }
+
+  function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function escAttr(s) { return escHtml(s).replace(/"/g,'&quot;'); }
+
+  function getShapePath(shape, w, h, fill, stroke) {
+    const attrs = `class="node-shape-path" fill="${fill}" stroke="${stroke}"`;
+    switch (shape) {
+      case 'round':      return `<rect ${attrs} x="0" y="0" width="${w}" height="${h}" rx="14" ry="14" />`;
+      case 'stadium':    return `<rect ${attrs} x="0" y="0" width="${w}" height="${h}" rx="${h/2}" ry="${h/2}" />`;
+      case 'circle':     return `<ellipse ${attrs} cx="${w/2}" cy="${h/2}" rx="${w/2}" ry="${h/2}" />`;
+      case 'diamond':    return `<polygon ${attrs} points="${w/2},0 ${w},${h/2} ${w/2},${h} 0,${h/2}" />`;
+      case 'subroutine': return `<rect ${attrs} x="0" y="0" width="${w}" height="${h}" rx="3" ry="3" /><line x1="8" y1="0" x2="8" y2="${h}" stroke="${stroke}" stroke-width="2"/><line x1="${w-8}" y1="0" x2="${w-8}" y2="${h}" stroke="${stroke}" stroke-width="2"/>`;
+      case 'cylinder': {
+        const ry = 7;
+        return `<path ${attrs} d="M 0 ${ry} A ${w/2} ${ry} 0 0 1 ${w} ${ry} L ${w} ${h-ry} A ${w/2} ${ry} 0 0 1 0 ${h-ry} Z" /><ellipse cx="${w/2}" cy="${ry}" rx="${w/2}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      }
+      case 'rect':
+      default:           return `<rect ${attrs} x="0" y="0" width="${w}" height="${h}" rx="4" ry="4" />`;
+    }
+  }
+
+  // ===== Render =====
+  function render() {
+    const isVisual = state.mode === 'visual';
+    modeVisualBtn.classList.toggle('active', isVisual);
+    modeCodeBtn.classList.toggle('active', !isVisual);
+    dirSeg.style.display = isVisual ? 'inline-flex' : 'none';
+    canvasWrap.style.display = isVisual ? 'block' : 'none';
+    freecodeLeft.classList.toggle('show', !isVisual);
+    tabsBar.style.display = isVisual ? 'flex' : 'none';
+    previewCard.style.display = isVisual ? 'flex' : 'none';
+
+    dirTdBtn.classList.toggle('active', state.direction === 'TD');
+    dirLrBtn.classList.toggle('active', state.direction === 'LR');
+    themeSelect.value = state.theme || 'default';
+    updateHistoryButtons();
+
+    renderContextBar();
+    if (isVisual) {
+      applyTransform();
+      renderNodes();
+      renderGroups();
+      measureAndRenderEdges();
+      renderGroupSuggestions();
+    } else {
+      renderFreeCodeSnippets();
+    }
+    renderOutputText();
+    scheduleMermaidPreview();
+    saveState();
+  }
+
+  function renderGroupSuggestions() {
+    const groups = [...new Set(state.nodes.map(n => n.group).filter(Boolean))];
+    groupSuggestions.innerHTML = groups.map(g => `<option value="${escAttr(g)}">`).join('');
+  }
+
+  function renderContextBar() {
+    if (state.mode === 'code') {
+      contextBar.innerHTML = `
+        <div class="bar-group">
+          <span class="bar-label">💻 全Mermaid対応モード：</span>
+          <span style="font-size:12px;color:var(--muted);">右のコードや下のワンクリック追加ボタンで、シーケンス図・ガントチャート等を編集できます。</span>
+        </div>
+        <div class="bar-group">
+          <button id="backVisualBtn" class="soft">🎨 かんたん図編集に戻る</button>
+        </div>
+      `;
+      document.getElementById('backVisualBtn').onclick = () => switchMode('visual');
+      return;
+    }
+
+    if (selectedNodeId) {
+      const node = state.nodes.find(n => n.id === selectedNodeId);
+      if (!node) { selectedNodeId = null; renderContextBar(); return; }
+      const cKey = node.color || 'default';
+      contextBar.innerHTML = `
+        <div class="bar-group">
+          <span class="bar-label">文字:</span>
+          <input type="text" id="barTextInput" value="${escAttr(node.text.replace(/\n/g,' '))}" style="width:155px;" />
+          <div class="emoji-bar" title="絵文字を先頭に切替/追加">
+            ${['✅','⚠️','❓','👤','💾','🚀'].map(em => `<button class="emoji-btn" data-em="${em}">${em}</button>`).join('')}
+          </div>
+          <select id="barShapeSel" title="図形の形">
+            <option value="rect" ${node.shape==='rect'?'selected':''}>▭ 四角</option>
+            <option value="round" ${node.shape==='round'?'selected':''}>▢ 角丸</option>
+            <option value="diamond" ${node.shape==='diamond'?'selected':''}>◇ 条件分岐</option>
+            <option value="stadium" ${node.shape==='stadium'?'selected':''}>⬭ カプセル</option>
+            <option value="circle" ${node.shape==='circle'?'selected':''}>◯ 丸</option>
+            <option value="cylinder" ${node.shape==='cylinder'?'selected':''}>⛁ DB</option>
+            <option value="subroutine" ${node.shape==='subroutine'?'selected':''}>▯ サブ処理</option>
+          </select>
+          <div class="color-dots" title="箱の色">
+            ${Object.entries(COLORS).map(([k, v]) => `
+              <button class="color-dot ${cKey===k?'active':''}" data-col="${k}" title="${v.name}" style="background:${v.fill}; border-color:${v.stroke};"></button>
+            `).join('')}
+          </div>
+          <input type="text" id="barGroupInput" list="groupSuggestions" value="${escAttr(node.group || '')}" placeholder="グループ枠名(任意)" style="width:120px;" title="同じ名前の箱を点線枠で囲みます" />
+        </div>
+        <div class="bar-group">
+          <button id="barAddChildBtn" class="primary">＋ つぎを追加</button>
+          <button id="barDupBtn" title="この箱を複製 (Ctrl+D)">複製</button>
+          <button id="barDelBtn" class="danger">削除</button>
+        </div>
+      `;
+
+      let typedOnce = false;
+      const textInp = document.getElementById('barTextInput');
+      textInp.oninput = () => {
+        if (!typedOnce) { pushHistory(); typedOnce = true; }
+        node.text = textInp.value || ' ';
+        renderNodes();
+        renderGroups();
+        measureAndRenderEdges();
+        renderOutputText();
+        scheduleMermaidPreview();
+        saveState();
+      };
+
+      contextBar.querySelectorAll('.emoji-btn').forEach(btn => {
+        btn.onclick = () => {
+          pushHistory();
+          const em = btn.dataset.em;
+          node.text = node.text.startsWith(em) ? node.text.slice(em.length).trim() : `${em} ${node.text}`;
+          render();
+        };
+      });
+
+      document.getElementById('barShapeSel').onchange = e => {
+        pushHistory();
+        node.shape = e.target.value;
+        render();
+      };
+
+      contextBar.querySelectorAll('.color-dot').forEach(dot => {
+        dot.onclick = () => {
+          pushHistory();
+          node.color = dot.dataset.col;
+          render();
+        };
+      });
+
+      let grpTyped = false;
+      const grpInp = document.getElementById('barGroupInput');
+      grpInp.oninput = () => {
+        if (!grpTyped) { pushHistory(); grpTyped = true; }
+        node.group = grpInp.value.trim();
+        renderGroups();
+        renderGroupSuggestions();
+        renderOutputText();
+        scheduleMermaidPreview();
+        saveState();
+      };
+
+      document.getElementById('barAddChildBtn').onclick = () => addChildNode(node.id);
+      document.getElementById('barDupBtn').onclick = () => duplicateNode(node.id);
+      document.getElementById('barDelBtn').onclick = () => deleteNode(node.id);
+
+    } else if (selectedEdgeId) {
+      const edge = state.edges.find(e => e.id === selectedEdgeId);
+      if (!edge) { selectedEdgeId = null; renderContextBar(); return; }
+      contextBar.innerHTML = `
+        <div class="bar-group">
+          <span class="bar-label">矢印ラベル:</span>
+          <input type="text" id="barEdgeLabel" value="${escAttr(edge.label || '')}" placeholder="例: はい / いいえ" style="width:160px;" />
+          <span class="bar-label">線の種類:</span>
+          <select id="barEdgeStyle">
+            <option value="solid" ${edge.style==='solid'?'selected':''}>実線矢印 --></option>
+            <option value="dotted" ${edge.style==='dotted'?'selected':''}>点線矢印 -.-></option>
+            <option value="thick" ${edge.style==='thick'?'selected':''}>太線矢印 ==></option>
+            <option value="both" ${edge.style==='both'?'selected':''}>双方向 &lt;--&gt;</option>
+            <option value="line" ${edge.style==='line'?'selected':''}>線のみ ---</option>
+          </select>
+        </div>
+        <div class="bar-group">
+          <button id="barSwapEdgeBtn" title="矢印の向きを逆にする">⇄ 向き反転</button>
+          <button id="barDelEdgeBtn" class="danger">矢印を削除</button>
+        </div>
+      `;
+
+      let edgeTyped = false;
+      const lblInp = document.getElementById('barEdgeLabel');
+      lblInp.oninput = () => {
+        if (!edgeTyped) { pushHistory(); edgeTyped = true; }
+        edge.label = lblInp.value;
+        measureAndRenderEdges();
+        renderOutputText();
+        scheduleMermaidPreview();
+        saveState();
+      };
+      document.getElementById('barEdgeStyle').onchange = e => { pushHistory(); edge.style = e.target.value; render(); };
+      document.getElementById('barSwapEdgeBtn').onclick = () => {
+        pushHistory();
+        const tmp = edge.from; edge.from = edge.to; edge.to = tmp;
+        render();
+      };
+      document.getElementById('barDelEdgeBtn').onclick = () => {
+        pushHistory();
+        state.edges = state.edges.filter(e => e.id !== selectedEdgeId);
+        selectedEdgeId = null;
+        render();
+      };
+
+    } else {
+      contextBar.innerHTML = `
+        <div class="bar-group">
+          <button id="barAddBtn" class="primary">＋ 箱を追加</button>
+          <button id="barLayoutBtn">✨ きれいに整列</button>
+          <span style="font-size:12px; color:var(--muted); margin-left:4px;">箱や矢印をクリックすると、ここで色・形・文字を編集できます</span>
+        </div>
+      `;
+      document.getElementById('barAddBtn').onclick = addStandaloneNode;
+      document.getElementById('barLayoutBtn').onclick = () => { pushHistory(); autoLayout(); showToast('きれいに整列しました'); };
+    }
+  }
+
+  function renderNodes() {
+    nodesLayer.innerHTML = '';
+    for (const node of state.nodes) {
+      const col = COLORS[node.color || 'default'] || COLORS.default;
+      const el = document.createElement('div');
+      el.className = `node shape-${node.shape}`;
+      if (node.id === selectedNodeId) el.classList.add('selected');
+      el.dataset.id = node.id;
+      el.style.left = `${node.x}px`;
+      el.style.top = `${node.y}px`;
+
+      const svgBg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svgBg.setAttribute('class', 'node-svg-bg');
+      el.appendChild(svgBg);
+
+      if (editingNodeId === node.id) {
+        const ta = document.createElement('textarea');
+        ta.className = 'node-editor';
+        ta.value = node.text;
+        ta.rows = Math.max(1, node.text.split('\n').length);
+        ta.addEventListener('mousedown', e => e.stopPropagation());
+        ta.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitEdit(node.id, ta.value); }
+          else if (e.key === 'Escape') { editingNodeId = null; render(); }
+        });
+        ta.addEventListener('blur', () => commitEdit(node.id, ta.value));
+        el.appendChild(ta);
+        requestAnimationFrame(() => { ta.focus(); ta.select(); });
+      } else {
+        const content = document.createElement('div');
+        content.className = 'node-content';
+        content.style.color = col.text;
+        content.textContent = node.text || '（空）';
+        el.appendChild(content);
+      }
+
+      const port = document.createElement('div');
+      port.className = 'node-port-out';
+      port.title = 'ここから別の箱へドラッグして矢印をつなぐ';
+      port.addEventListener('mousedown', e => {
+        e.stopPropagation();
+        connecting = { fromId: node.id };
+        selectedNodeId = node.id;
+        selectedEdgeId = null;
+      });
+      el.appendChild(port);
+
+      const quickAdd = document.createElement('div');
+      quickAdd.className = 'node-quick-add';
+      quickAdd.textContent = '＋ つぎを追加';
+      quickAdd.addEventListener('mousedown', e => e.stopPropagation());
+      quickAdd.addEventListener('click', e => { e.stopPropagation(); addChildNode(node.id); });
+      el.appendChild(quickAdd);
+
+      el.addEventListener('mousedown', e => {
+        if (editingNodeId === node.id) return;
+        e.stopPropagation();
+        selectedNodeId = node.id;
+        selectedEdgeId = null;
+        const pt = clientToStage(e.clientX, e.clientY);
+        draggingNode = {
+          id: node.id,
+          startX: pt.x,
+          startY: pt.y,
+          origX: node.x,
+          origY: node.y,
+          snapshot: clone(state),
+          moved: false
+        };
+        renderContextBar();
+        updateSelectionClasses();
+      });
+
+      el.addEventListener('dblclick', e => {
+        e.stopPropagation();
+        editingNodeId = node.id;
+        selectedNodeId = node.id;
+        render();
+      });
+
+      nodesLayer.appendChild(el);
+    }
+
+    for (const el of nodesLayer.children) {
+      const id = el.dataset.id;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      nodeSizes.set(id, { w, h });
+      const node = state.nodes.find(n => n.id === id);
+      const col = COLORS[node.color || 'default'] || COLORS.default;
+      const svgBg = el.querySelector('.node-svg-bg');
+      svgBg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svgBg.innerHTML = getShapePath(node.shape, w, h, col.fill, col.stroke);
+    }
+  }
+
+  function renderGroups() {
+    groupsLayer.innerHTML = '';
+    const groups = new Map();
+    for (const n of state.nodes) {
+      if (!n.group) continue;
+      if (!groups.has(n.group)) groups.set(n.group, []);
+      groups.get(n.group).push(n);
+    }
+
+    for (const [name, members] of groups.entries()) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const m of members) {
+        const s = nodeSizes.get(m.id) || { w: 128, h: 48 };
+        minX = Math.min(minX, m.x);
+        minY = Math.min(minY, m.y);
+        maxX = Math.max(maxX, m.x + s.w);
+        maxY = Math.max(maxY, m.y + s.h);
+      }
+
+      const box = document.createElement('div');
+      box.className = 'group-box';
+      box.style.left = `${minX - 20}px`;
+      box.style.top = `${minY - 34}px`;
+      box.style.width = `${(maxX - minX) + 40}px`;
+      box.style.height = `${(maxY - minY) + 56}px`;
+
+      const lbl = document.createElement('div');
+      lbl.className = 'group-box-label';
+      lbl.textContent = `📦 ${name}`;
+      lbl.title = 'ドラッグするとグループ内の箱をまとめて移動できます';
+      lbl.addEventListener('mousedown', e => {
+        e.stopPropagation();
+        const pt = clientToStage(e.clientX, e.clientY);
+        draggingGroup = {
+          name,
+          startX: pt.x,
+          startY: pt.y,
+          origPositions: members.map(m => ({ id: m.id, x: m.x, y: m.y })),
+          snapshot: clone(state),
+          moved: false
+        };
+      });
+
+      box.appendChild(lbl);
+      groupsLayer.appendChild(box);
+    }
+  }
+
+  function updateSelectionClasses() {
+    for (const el of nodesLayer.children) el.classList.toggle('selected', el.dataset.id === selectedNodeId);
+    for (const g of edgesGroup.children) {
+      const isSel = g.dataset.id === selectedEdgeId;
+      g.classList.toggle('selected', isSel);
+      const path = g.querySelector('.edge-line');
+      if (path) {
+        const style = g.dataset.style;
+        if (style !== 'line') path.setAttribute('marker-end', isSel ? 'url(#arrow-selected)' : 'url(#arrow)');
+        if (style === 'both') path.setAttribute('marker-start', isSel ? 'url(#arrow-start-selected)' : 'url(#arrow-start)');
+      }
+    }
+    for (const pill of edgeLabelsLayer.children) pill.classList.toggle('selected', pill.dataset.id === selectedEdgeId);
+  }
+
+  function measureAndRenderEdges() {
+    edgesGroup.innerHTML = '';
+    edgeLabelsLayer.innerHTML = '';
+
+    for (const edge of state.edges) {
+      const n1 = state.nodes.find(n => n.id === edge.from);
+      const n2 = state.nodes.find(n => n.id === edge.to);
+      if (!n1 || !n2) continue;
+
+      const s1 = nodeSizes.get(n1.id) || { w: 128, h: 48 };
+      const s2 = nodeSizes.get(n2.id) || { w: 128, h: 48 };
+      const geom = computeEdgeGeometry(n1, s1, n2, s2, state.direction);
+      const isSel = edge.id === selectedEdgeId;
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', `edge-group ${isSel ? 'selected' : ''}`);
+      g.dataset.id = edge.id;
+      g.dataset.style = edge.style;
+
+      const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      hit.setAttribute('class', 'edge-hit');
+      hit.setAttribute('d', geom.d);
+      hit.addEventListener('mousedown', e => {
+        e.stopPropagation();
+        selectedEdgeId = edge.id;
+        selectedNodeId = null;
+        renderContextBar();
+        updateSelectionClasses();
+      });
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      line.setAttribute('class', 'edge-line');
+      line.setAttribute('d', geom.d);
+      if (edge.style !== 'line') line.setAttribute('marker-end', isSel ? 'url(#arrow-selected)' : 'url(#arrow)');
+      if (edge.style === 'both') line.setAttribute('marker-start', isSel ? 'url(#arrow-start-selected)' : 'url(#arrow-start)');
+      if (edge.style === 'dotted') line.setAttribute('stroke-dasharray', '5,4');
+      else if (edge.style === 'thick') line.setAttribute('stroke-width', '3.5');
+
+      g.appendChild(hit);
+      g.appendChild(line);
+      edgesGroup.appendChild(g);
+
+      const pill = document.createElement('div');
+      pill.className = `edge-label-pill ${edge.label ? '' : 'empty'} ${isSel ? 'selected' : ''}`;
+      pill.dataset.id = edge.id;
+      pill.style.left = `${geom.midX}px`;
+      pill.style.top = `${geom.midY}px`;
+      pill.textContent = edge.label || '+文字';
+      pill.addEventListener('mousedown', e => e.stopPropagation());
+      pill.addEventListener('click', e => {
+        e.stopPropagation();
+        selectedEdgeId = edge.id;
+        selectedNodeId = null;
+        renderContextBar();
+        updateSelectionClasses();
+        const inp = document.getElementById('barEdgeLabel');
+        if (inp) { inp.focus(); inp.select(); }
+      });
+      edgeLabelsLayer.appendChild(pill);
+    }
+  }
+
+  function computeEdgeGeometry(n1, s1, n2, s2, dir) {
+    if (n1.id === n2.id) {
+      const sx = n1.x + s1.w, sy = n1.y + s1.h / 2;
+      return { d: `M ${sx} ${sy - 8} C ${sx + 55} ${sy - 40}, ${sx + 55} ${sy + 40}, ${sx} ${sy + 8}`, midX: sx + 42, midY: sy };
+    }
+    let sx, sy, tx, ty, cx1, cy1, cx2, cy2;
+    if (dir === 'LR') {
+      if (n2.x >= n1.x + s1.w * 0.4) {
+        sx = n1.x + s1.w; sy = n1.y + s1.h / 2; tx = n2.x; ty = n2.y + s2.h / 2;
+        const dx = Math.max(38, Math.abs(tx - sx) * 0.5);
+        cx1 = sx + dx; cy1 = sy; cx2 = tx - dx; cy2 = ty;
+      } else {
+        sx = n1.x + s1.w / 2; sy = n1.y; tx = n2.x + s2.w / 2; ty = n2.y;
+        const arch = Math.min(sy, ty) - 55;
+        cx1 = sx; cy1 = arch; cx2 = tx; cy2 = arch;
+      }
+    } else {
+      if (n2.y >= n1.y + s1.h * 0.4) {
+        sx = n1.x + s1.w / 2; sy = n1.y + s1.h; tx = n2.x + s2.w / 2; ty = n2.y;
+        const dy = Math.max(38, Math.abs(ty - sy) * 0.5);
+        cx1 = sx; cy1 = sy + dy; cx2 = tx; cy2 = ty - dy;
+      } else {
+        sx = n1.x + s1.w; sy = n1.y + s1.h / 2; tx = n2.x + s2.w; ty = n2.y + s2.h / 2;
+        const off = Math.max(sx, tx) + 65;
+        cx1 = off; cy1 = sy; cx2 = off; cy2 = ty;
+      }
+    }
+    const d = `M ${sx} ${sy} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${tx} ${ty}`;
+    const midX = 0.125 * sx + 0.375 * cx1 + 0.375 * cx2 + 0.125 * tx;
+    const midY = 0.125 * sy + 0.375 * cy1 + 0.375 * cy2 + 0.125 * ty;
+    return { d, midX, midY };
+  }
+
+  // ===== Visual Actions =====
+  function commitEdit(nodeId, text) {
+    const node = state.nodes.find(n => n.id === nodeId);
+    if (node) {
+      const cleaned = text.replace(/\r/g, '').trim() || '項目';
+      if (cleaned !== node.text) { pushHistory(); node.text = cleaned; }
+    }
+    editingNodeId = null;
+    render();
+  }
+
+  function addStandaloneNode() {
+    pushHistory();
+    const id = genId('n');
+    const center = clientToStage(
+      canvasWrap.getBoundingClientRect().left + canvasWrap.clientWidth / 2,
+      canvasWrap.getBoundingClientRect().top + canvasWrap.clientHeight / 2
+    );
+    const off = (state.nodes.length % 5) * 18;
+    state.nodes.push({
+      id,
+      x: Math.round(center.x - 64 + off),
+      y: Math.round(center.y - 24 + off),
+      text: '新しい項目',
+      shape: 'rect',
+      color: 'default',
+      group: ''
+    });
+    selectedNodeId = id;
+    selectedEdgeId = null;
+    editingNodeId = id;
+    render();
+  }
+
+  function addChildNode(parentId) {
+    const parent = state.nodes.find(n => n.id === parentId);
+    if (!parent) return;
+    pushHistory();
+    const siblings = state.edges.filter(e => e.from === parentId).length;
+    const id = genId('n');
+    const isLR = state.direction === 'LR';
+    const newX = isLR ? parent.x + 205 : parent.x + (siblings === 0 ? 0 : (siblings % 2 === 1 ? 155 : -155) * Math.ceil(siblings / 2));
+    const newY = isLR ? parent.y + (siblings === 0 ? 0 : (siblings % 2 === 1 ? 85 : -85) * Math.ceil(siblings / 2)) : parent.y + 115;
+    state.nodes.push({
+      id,
+      x: Math.max(20, Math.round(newX)),
+      y: Math.max(20, Math.round(newY)),
+      text: '次の処理',
+      shape: 'rect',
+      color: 'default',
+      group: parent.group || ''
+    });
+    state.edges.push({ id: genId('e'), from: parentId, to: id, label: '', style: 'solid' });
+    selectedNodeId = id;
+    selectedEdgeId = null;
+    editingNodeId = id;
+    render();
+  }
+
+  function duplicateNode(id) {
+    const src = state.nodes.find(n => n.id === id);
+    if (!src) return;
+    pushHistory();
+    const copyId = genId('n');
+    state.nodes.push({ ...clone(src), id: copyId, x: src.x + 36, y: src.y + 36 });
+    selectedNodeId = copyId;
+    render();
+  }
+
+  function deleteNode(id) {
+    pushHistory();
+    state.nodes = state.nodes.filter(n => n.id !== id);
+    state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
+    if (selectedNodeId === id) selectedNodeId = null;
+    render();
+  }
+
+  function autoLayout() {
+    if (!state.nodes.length) return;
+    const inDeg = new Map(state.nodes.map(n => [n.id, 0]));
+    const adj = new Map(state.nodes.map(n => [n.id, []]));
+    for (const e of state.edges) {
+      if (e.from !== e.to && adj.has(e.from) && inDeg.has(e.to)) {
+        adj.get(e.from).push(e.to);
+        inDeg.set(e.to, inDeg.get(e.to) + 1);
+      }
+    }
+    const level = new Map();
+    const roots = state.nodes.filter(n => inDeg.get(n.id) === 0).map(n => n.id);
+    if (!roots.length) roots.push(state.nodes[0].id);
+    const queue = [...roots];
+    for (const r of roots) level.set(r, 0);
+    const seen = new Map();
+    while (queue.length) {
+      const curr = queue.shift();
+      const lv = level.get(curr);
+      for (const nxt of adj.get(curr)) {
+        const c = (seen.get(nxt) || 0) + 1;
+        if (c > state.nodes.length) continue;
+        seen.set(nxt, c);
+        if (!level.has(nxt) || level.get(nxt) < lv + 1) { level.set(nxt, lv + 1); queue.push(nxt); }
+      }
+    }
+    for (const n of state.nodes) if (!level.has(n.id)) level.set(n.id, 0);
+    const layers = new Map();
+    for (const n of state.nodes) {
+      const lv = level.get(n.id);
+      if (!layers.has(lv)) layers.set(lv, []);
+      layers.get(lv).push(n);
+    }
+    const isLR = state.direction === 'LR';
+    const gapAlong = isLR ? 210 : 118;
+    const gapCross = isLR ? 105 : 175;
+    for (const lv of [...layers.keys()].sort((a,b) => a - b)) {
+      const grp = layers.get(lv);
+      grp.sort((a,b) => isLR ? a.y - b.y : a.x - b.x);
+      const span = (grp.length - 1) * gapCross;
+      const start = Math.max(30, 260 - span / 2);
+      grp.forEach((node, i) => {
+        if (isLR) { node.x = 40 + lv * gapAlong; node.y = Math.round(start + i * gapCross); }
+        else      { node.x = Math.round(start + i * gapCross); node.y = 30 + lv * gapAlong; }
+      });
+    }
+    pan = { x: 30, y: 26 };
+    render();
+  }
+
+  function zoomFit() {
+    if (!state.nodes.length) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const n of state.nodes) {
+      const s = nodeSizes.get(n.id) || { w: 128, h: 48 };
+      minX = Math.min(minX, n.x - 24);
+      minY = Math.min(minY, n.y - 36);
+      maxX = Math.max(maxX, n.x + s.w + 24);
+      maxY = Math.max(maxY, n.y + s.h + 24);
+    }
+    const cw = canvasWrap.clientWidth || 500;
+    const ch = canvasWrap.clientHeight || 400;
+    const bw = Math.max(100, maxX - minX);
+    const bh = Math.max(100, maxY - minY);
+    zoom = Math.min(1.3, Math.max(0.4, Math.min((cw - 40) / bw, (ch - 40) / bh)));
+    pan.x = (cw - bw * zoom) / 2 - minX * zoom;
+    pan.y = (ch - bh * zoom) / 2 - minY * zoom;
+    applyTransform();
+  }
+
+  // ===== Output Text Generators =====
+  function visualCompare(a, b) {
+    return state.direction === 'LR' ? (a.x - b.x || a.y - b.y) : (a.y - b.y || a.x - b.x);
+  }
+
+  function getSortedCodes() {
+    const sorted = [...state.nodes].sort(visualCompare);
+    const codeMap = new Map();
+    sorted.forEach((n, idx) => {
+      const l = String.fromCharCode(65 + (idx % 26));
+      const s = idx >= 26 ? Math.floor(idx / 26) : '';
+      codeMap.set(n.id, `${l}${s}`);
+    });
+    return { sorted, codeMap };
+  }
+
+  function formatMermaidNode(code, node) {
+    const clean = (node.text || ' ').replace(/"/g, "'").replace(/\n/g, '<br/>');
+    switch (node.shape) {
+      case 'round':      return `${code}("${clean}")`;
+      case 'diamond':    return `${code}{"${clean}"}`;
+      case 'circle':     return `${code}(("${clean}"))`;
+      case 'stadium':    return `${code}(["${clean}"])`;
+      case 'cylinder':   return `${code}[("${clean}")]`;
+      case 'subroutine': return `${code}[["${clean}"]]`;
+      case 'rect':
+      default:           return `${code}["${clean}"]`;
+    }
+  }
+
+  function generateMermaid() {
+    const { sorted, codeMap } = getSortedCodes();
+    const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+    const lines = [`flowchart ${state.direction}`];
+    const defined = new Set();
+
+    // Group subgraphs
+    const groups = new Map();
+    for (const n of sorted) {
+      if (!n.group) continue;
+      if (!groups.has(n.group)) groups.set(n.group, []);
+      groups.get(n.group).push(n);
+    }
+    let sgIdx = 1;
+    for (const [gName, members] of groups.entries()) {
+      const safeName = gName.replace(/"/g, "'");
+      lines.push(`    subgraph G${sgIdx++}["${safeName}"]`);
+      for (const m of members) {
+        lines.push(`        ${formatMermaidNode(codeMap.get(m.id), m)}`);
+        defined.add(m.id);
+      }
+      lines.push(`    end`);
+    }
+
+    const sortedEdges = [...state.edges].sort((a, b) => {
+      const aF = nodeMap.get(a.from), bF = nodeMap.get(b.from);
+      const aT = nodeMap.get(a.to), bT = nodeMap.get(b.to);
+      if (!aF || !bF || !aT || !bT) return 0;
+      const c = visualCompare(aF, bF);
+      if (c !== 0) return c;
+      return state.direction === 'LR' ? (aT.y - bT.y || aT.x - bT.x) : (aT.x - bT.x || aT.y - bT.y);
+    });
+
+    for (const e of sortedEdges) {
+      const n1 = nodeMap.get(e.from), n2 = nodeMap.get(e.to);
+      if (!n1 || !n2) continue;
+      const c1 = codeMap.get(n1.id), c2 = codeMap.get(n2.id);
+      const left = defined.has(n1.id) ? c1 : (defined.add(n1.id), formatMermaidNode(c1, n1));
+      const right = defined.has(n2.id) ? c2 : (defined.add(n2.id), formatMermaidNode(c2, n2));
+      const arrowMap = { dotted: '-.->', thick: '==>', both: '<-->', line: '---', solid: '-->' };
+      const arrow = arrowMap[e.style] || '-->';
+
+      if (e.label) {
+        const lbl = e.label.replace(/"/g, "'").replace(/\|/g, '/');
+        lines.push(`    ${left} ${arrow}|"${lbl}"| ${right}`);
+      } else {
+        lines.push(`    ${left} ${arrow} ${right}`);
+      }
+    }
+
+    for (const n of sorted) {
+      if (!defined.has(n.id)) lines.push(`    ${formatMermaidNode(codeMap.get(n.id), n)}`);
+    }
+
+    // Color styles
+    for (const n of sorted) {
+      if (n.color && n.color !== 'default' && COLORS[n.color]) {
+        const c = COLORS[n.color];
+        lines.push(`    style ${codeMap.get(n.id)} fill:${c.fill},stroke:${c.stroke},color:${c.text}`);
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function getHierarchy() {
+    const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+    const inDeg = new Map(state.nodes.map(n => [n.id, 0]));
+    const childrenMap = new Map(state.nodes.map(n => [n.id, []]));
+    for (const e of state.edges) {
+      if (childrenMap.has(e.from) && inDeg.has(e.to)) {
+        childrenMap.get(e.from).push({ to: e.to, label: e.label });
+        if (e.from !== e.to) inDeg.set(e.to, inDeg.get(e.to) + 1);
+      }
+    }
+    for (const list of childrenMap.values()) {
+      list.sort((a, b) => {
+        const na = nodeMap.get(a.to), nb = nodeMap.get(b.to);
+        if (!na || !nb) return 0;
+        return state.direction === 'LR' ? (na.y - nb.y || na.x - nb.x) : (na.x - nb.x || na.y - nb.y);
+      });
+    }
+    const roots = state.nodes.filter(n => inDeg.get(n.id) === 0).sort(visualCompare);
+    if (!roots.length && state.nodes.length) roots.push(state.nodes[0]);
+    return { nodeMap, roots, childrenMap };
+  }
+
+  function generateTreeText() {
+    if (!state.nodes.length) return '';
+    const { nodeMap, roots, childrenMap } = getHierarchy();
+    const lines = [], visited = new Set();
+    function walk(id, prefix, isLast, isRoot, edgeLabel, pathSet) {
+      const node = nodeMap.get(id);
+      if (!node) return;
+      const text = node.text.replace(/\n/g, ' / ');
+      const grp = node.group ? `〈${node.group}〉` : '';
+      const lbl = edgeLabel ? `[${edgeLabel}] ` : '';
+      const conn = isRoot ? '' : (isLast ? '└── ' : '├── ');
+      if (pathSet.has(id)) { lines.push(`${prefix}${conn}${lbl}↻ ${text} (ループ)`); return; }
+      const seen = visited.has(id);
+      lines.push(`${prefix}${conn}${lbl}${grp}${text}${seen ? ' (※合流)' : ''}`);
+      if (seen) return;
+      visited.add(id);
+      const nextPath = new Set(pathSet); nextPath.add(id);
+      const children = childrenMap.get(id) || [];
+      children.forEach((ch, idx) => walk(ch.to, isRoot ? '' : prefix + (isLast ? '    ' : '│   '), idx === children.length - 1, false, ch.label, nextPath));
+    }
+    roots.forEach((r, i) => { if (i > 0) lines.push(''); walk(r.id, '', true, true, '', new Set()); });
+    for (const n of state.nodes) if (!visited.has(n.id)) { lines.push(''); walk(n.id, '', true, true, '', new Set()); }
+    return lines.join('\n');
+  }
+
+  function generateMarkdown() {
+    if (!state.nodes.length) return '';
+    const { nodeMap, roots, childrenMap } = getHierarchy();
+    const lines = [], visited = new Set();
+    function walk(id, depth, edgeLabel, pathSet) {
+      const node = nodeMap.get(id);
+      if (!node) return;
+      const indent = '  '.repeat(depth);
+      const text = node.text.replace(/\n/g, ' ');
+      const lbl = edgeLabel ? `**${edgeLabel}**: ` : '';
+      if (pathSet.has(id)) { lines.push(`${indent}- ${lbl}↻ ${text} *(ループ)*`); return; }
+      const seen = visited.has(id);
+      lines.push(`${indent}- ${lbl}${text}${seen ? ' *(合流)*' : ''}`);
+      if (seen) return;
+      visited.add(id);
+      const nextPath = new Set(pathSet); nextPath.add(id);
+      for (const ch of (childrenMap.get(id) || [])) walk(ch.to, depth + 1, ch.label, nextPath);
+    }
+    roots.forEach(r => walk(r.id, 0, '', new Set()));
+    for (const n of state.nodes) if (!visited.has(n.id)) walk(n.id, 0, '', new Set());
+    return lines.join('\n');
+  }
+
+  function generateProse() {
+    if (!state.nodes.length) return '';
+    const { nodeMap, roots, childrenMap } = getHierarchy();
+    const lines = [];
+    let step = 1;
+    const visited = new Set();
+
+    function walk(id, pathSet) {
+      const node = nodeMap.get(id);
+      if (!node || visited.has(id)) return;
+      visited.add(id);
+      const name = node.text.replace(/\n/g, ' ');
+      const grp = node.group ? `（${node.group}）` : '';
+      const children = childrenMap.get(id) || [];
+
+      if (children.length === 0) {
+        lines.push(`${step++}. 【${name}】${grp} で終了します。`);
+        return;
+      }
+
+      if (children.length === 1) {
+        const ch = children[0];
+        const target = nodeMap.get(ch.to);
+        const cond = ch.label ? `（「${ch.label}」のとき）` : '';
+        const loopNote = pathSet.has(ch.to) ? ' へ戻ります。' : ' へ進みます。';
+        lines.push(`${step++}. 【${name}】${grp} を実行し${cond}、【${target?.text.replace(/\n/g, ' ') || ''}】${loopNote}`);
+      } else {
+        lines.push(`${step++}. 【${name}】${grp} で状況に応じて分岐します：`);
+        for (const ch of children) {
+          const target = nodeMap.get(ch.to);
+          const cond = ch.label ? `「${ch.label}」の場合 → ` : '→ ';
+          lines.push(`   ・${cond}【${target?.text.replace(/\n/g, ' ') || ''}】${pathSet.has(ch.to) ? 'へ戻ります' : 'へ進みます'}`);
+        }
+      }
+
+      const nextPath = new Set(pathSet); nextPath.add(id);
+      for (const ch of children) walk(ch.to, nextPath);
+    }
+
+    for (const r of roots) walk(r.id, new Set());
+    for (const n of state.nodes) if (!visited.has(n.id)) walk(n.id, new Set());
+    return lines.join('\n');
+  }
+
+  // ===== 2D AA Box Generator =====
+  function charWidth(ch) {
+    const c = ch.codePointAt(0);
+    if (!c) return 0;
+    if ((c >= 0x1100 && c <= 0x115F) || (c >= 0x2E80 && c <= 0x9FFF) || (c >= 0xAC00 && c <= 0xD7AF) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE10 && c <= 0xFE6F) || (c >= 0xFF01 && c <= 0xFF60) || (c >= 0xFFE0 && c <= 0xFFE6)) return 2;
+    return 1;
+  }
+  function strWidth(s) { let w = 0; for (const ch of s) w += charWidth(ch); return w; }
+
+  function generateSpatialAA() {
+    if (!state.nodes.length) return '';
+    const minX = Math.min(...state.nodes.map(n => n.x));
+    const minY = Math.min(...state.nodes.map(n => n.y));
+    const spanX = Math.max(1, Math.max(...state.nodes.map(n => n.x)) - minX);
+    const spanY = Math.max(1, Math.max(...state.nodes.map(n => n.y)) - minY);
+    const scaleX = Math.max(9, spanX / 78);
+    const scaleY = Math.max(24, spanY / 36);
+
+    const boxes = state.nodes.map(n => {
+      const lines = (n.text || ' ').split('\n').map(l => n.shape === 'diamond' ? `◇ ${l}` : l);
+      const maxW = Math.max(...lines.map(strWidth), 4);
+      return { id: n.id, shape: n.shape, lines, gx: Math.round((n.x - minX) / scaleX), gy: Math.round((n.y - minY) / scaleY), w: maxW + 4, h: lines.length + 2 };
+    });
+
+    boxes.sort((a,b) => a.gy - b.gy || a.gx - b.gx);
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const a = boxes[i], b = boxes[j];
+        if (a.gx < b.gx + b.w + 2 && a.gx + a.w + 2 > b.gx && a.gy < b.gy + b.h + 1 && a.gy + a.h + 1 > b.gy) {
+          if (Math.abs(a.gy - b.gy) <= 1) a.gx = b.gx + b.w + 3;
+          else a.gy = b.gy + b.h + 2;
+        }
+      }
+    }
+
+    const boxMap = new Map(boxes.map(b => [b.id, b]));
+    const cols = Math.min(180, Math.max(...boxes.map(b => b.gx + b.w)) + 6);
+    const rows = Math.min(100, Math.max(...boxes.map(b => b.gy + b.h)) + 4);
+    const SKIP = '\u0000';
+    const grid = Array.from({ length: rows }, () => Array(cols).fill(' '));
+
+    function setCell(r, c, ch) {
+      if (r < 0 || r >= rows || c < 0 || c >= cols) return;
+      const w = charWidth(ch);
+      if (grid[r][c] === SKIP && c - 1 >= 0) grid[r][c - 1] = ' ';
+      if (c + 1 < cols && grid[r][c + 1] === SKIP) grid[r][c + 1] = ' ';
+      if (w === 2) {
+        if (c + 1 >= cols) return;
+        if (c + 2 < cols && grid[r][c + 2] === SKIP) grid[r][c + 2] = ' ';
+        grid[r][c] = ch; grid[r][c + 1] = SKIP;
+      } else grid[r][c] = ch;
+    }
+    function writeText(r, c, text) { let col = c; for (const ch of text) { const w = charWidth(ch); if (col + w > cols) break; setCell(r, col, ch); col += w; } }
+    function drawH(r, c1, c2, ch='─') { for (let c = Math.min(c1,c2); c <= Math.max(c1,c2); c++) setCell(r, c, ch); }
+    function drawV(c, r1, r2, ch='│') { for (let r = Math.min(r1,r2); r <= Math.max(r1,r2); r++) setCell(r, c, ch); }
+
+    for (const e of state.edges) {
+      const b1 = boxMap.get(e.from), b2 = boxMap.get(e.to);
+      if (!b1 || !b2 || b1.id === b2.id) continue;
+      const c1x = b1.gx + Math.floor(b1.w / 2), c1y = b1.gy + Math.floor(b1.h / 2);
+      const c2x = b2.gx + Math.floor(b2.w / 2), c2y = b2.gy + Math.floor(b2.h / 2);
+      const lH = e.style === 'dotted' ? '┄' : (e.style === 'thick' ? '━' : '─');
+      const lV = e.style === 'dotted' ? '┆' : (e.style === 'thick' ? '┃' : '│');
+
+      if (b2.gy >= b1.gy + b1.h) {
+        const sy = b1.gy + b1.h, ty = b2.gy - 1, midY = Math.floor((sy + ty) / 2);
+        if (c1x === c2x) drawV(c1x, sy, ty, lV);
+        else { drawV(c1x, sy, midY, lV); drawH(midY, c1x, c2x, lH); drawV(c2x, midY, ty, lV); setCell(midY, c1x, c2x > c1x ? '└' : '┘'); setCell(midY, c2x, c2x > c1x ? '┐' : '┌'); }
+        if (e.style !== 'line') setCell(ty, c2x, '▼');
+        if (e.label) writeText(midY, Math.max(0, Math.floor((c1x + c2x) / 2) - Math.floor(strWidth(e.label) / 2)), e.label);
+      } else if (b2.gx >= b1.gx + b1.w) {
+        const sx = b1.gx + b1.w, tx = b2.gx - 1, midX = Math.floor((sx + tx) / 2);
+        if (c1y === c2y) drawH(c1y, sx, tx, lH);
+        else { drawH(c1y, sx, midX, lH); drawV(midX, c1y, c2y, lV); drawH(c2y, midX, tx, lH); setCell(c1y, midX, c2y > c1y ? '┐' : '┘'); setCell(c2y, midX, c2y > c1y ? '└' : '┌'); }
+        if (e.style !== 'line') setCell(c2y, tx, '►');
+        if (e.label) writeText(c1y, Math.max(sx, midX - Math.floor(strWidth(e.label) / 2)), e.label);
+      } else if (b1.gx >= b2.gx + b2.w) {
+        const sx = b1.gx - 1, tx = b2.gx + b2.w, midX = Math.floor((sx + tx) / 2);
+        drawH(c1y, sx, midX, lH); drawV(midX, c1y, c2y, lV); drawH(c2y, midX, tx, lH);
+        if (e.style !== 'line') setCell(c2y, tx, '◄');
+        if (e.label) writeText(c1y, Math.max(tx + 1, midX - Math.floor(strWidth(e.label) / 2)), e.label);
+      } else {
+        const sy = b1.gy - 1, ty = b2.gy + b2.h;
+        drawV(c1x, sy, ty, lV); drawH(ty, c1x, c2x, lH);
+        if (e.style !== 'line') setCell(ty, c2x, '▲');
+      }
+    }
+
+    for (const b of boxes) {
+      const r = b.shape === 'round' || b.shape === 'stadium' || b.shape === 'circle';
+      setCell(b.gy, b.gx, r ? '╭' : '┌'); drawH(b.gy, b.gx + 1, b.gx + b.w - 2, '─'); setCell(b.gy, b.gx + b.w - 1, r ? '╮' : '┐');
+      for (let i = 0; i < b.lines.length; i++) {
+        const row = b.gy + 1 + i;
+        setCell(row, b.gx, '│');
+        for (let c = b.gx + 1; c < b.gx + b.w - 1; c++) setCell(row, c, ' ');
+        setCell(row, b.gx + b.w - 1, '│');
+        writeText(row, b.gx + 1 + Math.max(0, Math.floor((b.w - 2 - strWidth(b.lines[i])) / 2)), b.lines[i]);
+      }
+      setCell(b.gy + b.h - 1, b.gx, r ? '╰' : '└'); drawH(b.gy + b.h - 1, b.gx + 1, b.gx + b.w - 2, '─'); setCell(b.gy + b.h - 1, b.gx + b.w - 1, r ? '╯' : '┘');
+    }
+
+    return grid.map(row => row.filter(ch => ch !== SKIP).join('').replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+  }
+
+  function renderOutputText() {
+    if (state.mode === 'code') {
+      outputDesc.textContent = 'Mermaid記法を直接編集すると左のプレビューがリアルタイム更新されます';
+      applyMermaidBtn.style.display = 'none';
+      outputText.readOnly = false;
+      outputText.value = state.rawCode;
+      return;
+    }
+
+    if (activeTab === 'mermaid') {
+      outputDesc.textContent = '色やグループも含めたMermaid記法（直接書き換えて「図に反映」も可能）';
+      applyMermaidBtn.style.display = 'inline-flex';
+      outputText.readOnly = false;
+      outputText.value = generateMermaid();
+    } else if (activeTab === 'aa') {
+      outputDesc.textContent = 'カーソルで動かした配置のまま、2Dテキスト図としてリアルタイム表示';
+      applyMermaidBtn.style.display = 'none';
+      outputText.readOnly = true;
+      outputText.value = generateSpatialAA();
+    } else if (activeTab === 'tree') {
+      outputDesc.textContent = '並び順・グループを反映したツリー文字（罫線）';
+      applyMermaidBtn.style.display = 'none';
+      outputText.readOnly = true;
+      outputText.value = generateTreeText();
+    } else if (activeTab === 'markdown') {
+      outputDesc.textContent = 'NotionやGitHubにそのまま貼れるMarkdown箇条書き';
+      applyMermaidBtn.style.display = 'none';
+      outputText.readOnly = true;
+      outputText.value = generateMarkdown();
+    } else {
+      outputDesc.textContent = 'フローチャートを自然な日本語の手順文に自動変換';
+      applyMermaidBtn.style.display = 'none';
+      outputText.readOnly = true;
+      outputText.value = generateProse();
+    }
+  }
+
+  // ===== Free Code Mode Snippets & Rendering =====
+  function renderFreeCodeSnippets() {
+    const code = state.rawCode || '';
+    let snippets = [
+      { label: '＋ メッセージ', add: '\n    A->>B: 新しいメッセージ' },
+      { label: '＋ 条件分岐(alt)', add: '\n    alt 成功\n        B-->>A: OK\n    else 失敗\n        B-->>A: NG\n    end' }
+    ];
+    if (/^\s*gantt/i.test(code)) {
+      snippets = [
+        { label: '＋ セクション', add: '\n    section 新しい工程' },
+        { label: '＋ タスク', add: '\n    新しい作業 :2026-12-15, 3d' }
+      ];
+    } else if (/^\s*pie/i.test(code)) {
+      snippets = [{ label: '＋ 項目追加', add: '\n    "その他" : 15' }];
+    } else if (/^\s*stateDiagram/i.test(code)) {
+      snippets = [{ label: '＋ 状態遷移', add: '\n    状態A --> 状態B: イベント' }];
+    } else if (/^\s*erDiagram/i.test(code)) {
+      snippets = [{ label: '＋ リレーション', add: '\n    USER ||--o{ POST : "投稿する"' }];
+    }
+
+    snippetBar.innerHTML = `<span class="bar-label">ワンクリック追加:</span>` +
+      snippets.map((s, i) => `<button class="soft snip-btn" data-idx="${i}" style="padding:4px 9px;font-size:12px;">${s.label}</button>`).join('') +
+      `<button id="fcPngBtn" style="margin-left:auto;padding:4px 9px;font-size:12px;">PNG保存</button>` +
+      `<button id="fcSvgBtn" style="padding:4px 9px;font-size:12px;">SVG保存</button>`;
+
+    snippetBar.querySelectorAll('.snip-btn').forEach(btn => {
+      btn.onclick = () => {
+        pushHistory();
+        state.rawCode = (state.rawCode || '') + snippets[btn.dataset.idx].add;
+        renderOutputText();
+        scheduleMermaidPreview();
+        saveState();
+      };
+    });
+    document.getElementById('fcPngBtn').onclick = downloadPng;
+    document.getElementById('fcSvgBtn').onclick = downloadSvg;
+  }
+
+  function scheduleMermaidPreview() {
+    clearTimeout(mermaidTimer);
+    mermaidTimer = setTimeout(renderMermaidPreview, 110);
+  }
+
+  async function renderMermaidPreview() {
+    if (typeof window.mermaid === 'undefined') return;
+    const isVisual = state.mode === 'visual';
+    if (isVisual && previewCard.classList.contains('collapsed')) return;
+
+    const targetEl = isVisual ? mermaidPreview : freecodeCanvas;
+    targetEl.classList.toggle('dark-bg', state.theme === 'dark');
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: state.theme || 'default',
+      flowchart: { htmlLabels: true, curve: 'basis' }
+    });
+
+    const code = isVisual ? generateMermaid() : (state.rawCode || '');
+    if (!code.trim()) { targetEl.innerHTML = ''; return; }
+
+    const id = `mmd-p-${++mermaidSeq}`;
+    try {
+      const { svg } = await mermaid.render(id, code);
+      targetEl.innerHTML = svg;
+    } catch (e) {
+      targetEl.innerHTML = `<div style="font-size:12.5px;color:#dc2626;background:#fef2f2;padding:10px 14px;border-radius:8px;border:1px solid #fecaca;">構文を確認してください: ${escHtml(e?.message || e)}</div>`;
+    }
+  }
+
+  // ===== Mermaid Text -> Visual Parser =====
+  function parseMermaidToken(token) {
+    token = token.trim();
+    const patterns = [
+      { re: /^([A-Za-z0-9_]+)\(\["([\s\S]*?)"\]\)$/, shape: 'stadium' },
+      { re: /^([A-Za-z0-9_]+)\(\[([\s\S]*?)\]\)$/, shape: 'stadium' },
+      { re: /^([A-Za-z0-9_]+)\(\("([\s\S]*?)"\)\)$/, shape: 'circle' },
+      { re: /^([A-Za-z0-9_]+)\(\(([\s\S]*?)\)\)$/, shape: 'circle' },
+      { re: /^([A-Za-z0-9_]+)\[\("([\s\S]*?)"\)\]$/, shape: 'cylinder' },
+      { re: /^([A-Za-z0-9_]+)\[\(([\s\S]*?)\)\]$/, shape: 'cylinder' },
+      { re: /^([A-Za-z0-9_]+)\[\["([\s\S]*?)"\]\]$/, shape: 'subroutine' },
+      { re: /^([A-Za-z0-9_]+)\[\[([\s\S]*?)\]\]$/, shape: 'subroutine' },
+      { re: /^([A-Za-z0-9_]+)\{"([\s\S]*?)"\}$/, shape: 'diamond' },
+      { re: /^([A-Za-z0-9_]+)\{([\s\S]*?)\}$/, shape: 'diamond' },
+      { re: /^([A-Za-z0-9_]+)\("([\s\S]*?)"\)$/, shape: 'round' },
+      { re: /^([A-Za-z0-9_]+)\(([\s\S]*?)\)$/, shape: 'round' },
+      { re: /^([A-Za-z0-9_]+)\["([\s\S]*?)"\]$/, shape: 'rect' },
+      { re: /^([A-Za-z0-9_]+)\[([\s\S]*?)\]$/, shape: 'rect' }
+    ];
+    for (const p of patterns) {
+      const m = token.match(p.re);
+      if (m) return { code: m[1], text: m[2].replace(/<br\s*\/?>/gi, '\n'), shape: p.shape };
+    }
+    const plain = token.match(/^([A-Za-z0-9_]+)$/);
+    return plain ? { code: plain[1], text: null, shape: null } : null;
+  }
+
+  function importFromMermaid(src) {
+    const lines = src.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('%%'));
+    let newDir = state.direction;
+    const nodeByCode = new Map();
+    const newNodes = [];
+    const newEdges = [];
+    let counter = 1;
+    let currentGroup = '';
+
+    function ensure(parsed) {
+      if (!parsed) return null;
+      if (!nodeByCode.has(parsed.code)) {
+        const n = { id: `n${counter++}`, x: 100, y: 100, text: parsed.text !== null ? parsed.text : parsed.code, shape: parsed.shape || 'rect', color: 'default', group: currentGroup };
+        nodeByCode.set(parsed.code, n);
+        newNodes.push(n);
+      } else {
+        const ex = nodeByCode.get(parsed.code);
+        if (parsed.text !== null) ex.text = parsed.text;
+        if (parsed.shape) ex.shape = parsed.shape;
+        if (currentGroup && !ex.group) ex.group = currentGroup;
+      }
+      return nodeByCode.get(parsed.code);
+    }
+
+    for (const line of lines) {
+      const dm = line.match(/^(?:flowchart|graph)\s+(TD|TB|LR|RL|BT)/i);
+      if (dm) { newDir = dm[1].toUpperCase() === 'LR' ? 'LR' : 'TD'; continue; }
+      const sg = line.match(/^subgraph\s+(?:[A-Za-z0-9_]+\s*\["?([^"\]]+)"?\]|(.+))$/i);
+      if (sg) { currentGroup = (sg[1] || sg[2] || '').trim(); continue; }
+      if (/^end$/i.test(line)) { currentGroup = ''; continue; }
+
+      const st = line.match(/^style\s+([A-Za-z0-9_]+)\s+(.+)$/i);
+      if (st && nodeByCode.has(st[1])) {
+        const n = nodeByCode.get(st[1]);
+        for (const [k, c] of Object.entries(COLORS)) {
+          if (st[2].toLowerCase().includes(c.fill)) { n.color = k; break; }
+        }
+        continue;
+      }
+
+      const em = line.match(/^(.+?)\s*(-->|-\.->|==>|<-->|---)\s*(?:\|"?([^|"]*)"?\|)?\s*(.+)$/);
+      if (em) {
+        const n1 = ensure(parseMermaidToken(em[1]));
+        const n2 = ensure(parseMermaidToken(em[4]));
+        if (n1 && n2) {
+          const map = { '-.->': 'dotted', '==>': 'thick', '<-->': 'both', '---': 'line', '-->': 'solid' };
+          newEdges.push({ id: `e${counter++}`, from: n1.id, to: n2.id, label: (em[3] || '').trim(), style: map[em[2]] || 'solid' });
+        }
+        continue;
+      }
+      const single = parseMermaidToken(line);
+      if (single) ensure(single);
+    }
+
+    if (!newNodes.length) { showToast('有効なノードを読み取れませんでした'); return; }
+    pushHistory();
+    state = { ...state, mode: 'visual', direction: newDir, nodes: newNodes, edges: newEdges, nextId: counter + 1 };
+    selectedNodeId = null;
+    selectedEdgeId = null;
+    autoLayout();
+    showToast('図に反映しました');
+  }
+
+  function switchMode(targetMode) {
+    if (state.mode === targetMode) return;
+    pushHistory();
+    if (targetMode === 'code' && !state.rawCode) {
+      state.rawCode = generateMermaid();
+    }
+    state.mode = targetMode;
+    render();
+  }
+
+  // ===== Exports (SVG / PNG / JSON) =====
+  function getActiveSvgEl() {
+    return (state.mode === 'visual' ? mermaidPreview : freecodeCanvas).querySelector('svg');
+  }
+
+  function downloadSvg() {
+    const svg = getActiveSvgEl();
+    if (!svg) { showToast('保存できる図がありません'); return; }
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'mermaid-diagram.svg'; a.click();
+    URL.revokeObjectURL(url);
+    showToast('SVG画像を保存しました');
+  }
+
+  async function downloadPng() {
+    if (typeof window.mermaid === 'undefined') return;
+    const code = state.mode === 'visual' ? generateMermaid() : (state.rawCode || '');
+    if (!code.trim()) return;
+    try {
+      mermaid.initialize({ startOnLoad: false, theme: state.theme || 'default', flowchart: { htmlLabels: false, curve: 'basis' } });
+      const { svg } = await mermaid.render(`png-tmp-${Date.now()}`, code);
+      const doc = new DOMParser
